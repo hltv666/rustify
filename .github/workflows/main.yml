@@ -1,0 +1,122 @@
+{
+  "name": "rustify",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "vite": "^6.0.0"
+  }
+}
+
+# Rustify — Spotify companion for Windows 10
+
+Starter project for a Windows 10 (64-bit) desktop client built with Rust + Tauri 2.
+It uses Spotify's official OAuth Authorization Code with PKCE flow and Web API.
+It is **not** a complete Spotify audio player: Spotify's Web API does not provide
+general-purpose playback of the full catalog. Playback control depends on Spotify's
+supported playback APIs, an eligible Premium account, and an active Spotify player.
+
+## Requirements
+- Windows 10 64-bit
+- Rust stable (`rustup`)
+- Node.js LTS + npm
+- Microsoft C++ Build Tools
+- Microsoft Edge WebView2 Runtime
+- A Spotify Developer app and its Client ID
+
+## Configure Spotify
+1. Create an app in the Spotify Developer Dashboard.
+2. Add this Redirect URI exactly: `http://127.0.0.1:8888/callback`
+3. Copy the Client ID into `src-tauri/tauri.conf.json` under `app.windows[0].title`? No:
+   set `VITE_SPOTIFY_CLIENT_ID` in a `.env` file at the project root.
+4. Keep the app in Development Mode and add your Spotify account as an allowed user if required.
+
+## Run
+```powershell
+npm install
+npm run tauri dev
+```
+
+## Build
+```powershell
+npm run tauri build
+```
+
+## Notes
+- Never enter your Spotify password into Rustify. Sign-in happens on Spotify's own page.
+- The PKCE flow is started from the app. This starter opens Spotify authorization in the system browser.
+- Spotify API scopes are limited to profile, private playlists, and saved tracks in this starter.
+- Do not use unofficial endpoints, user tokens, or mechanisms intended to bypass Spotify restrictions.
+
+import { defineConfig } from 'vite';
+export default defineConfig({ clearScreen: false, server: { host: '127.0.0.1', port: 1420, strictPort: true }, envPrefix: ['VITE_'] });
+
+VITE_SPOTIFY_CLIENT_ID=put_your_spotify_client_id_here
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121212" />
+    <title>Rustify</title>
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-mark">●</span> rustify</div>
+        <nav class="main-nav">
+          <button class="nav-item active" data-view="home">⌂ <span>Главная</span></button>
+          <button class="nav-item" data-view="search">⌕ <span>Поиск</span></button>
+          <button class="nav-item" data-view="library">▤ <span>Моя медиатека</span></button>
+        </nav>
+        <div class="library-head">
+          <span>Ваша медиатека</span>
+          <button class="icon-btn" title="Создать плейлист">＋</button>
+        </div>
+        <div id="playlist-list" class="playlist-list">
+          <div class="muted small">Войдите в Spotify, чтобы загрузить медиатеку.</div>
+        </div>
+        <div class="sidebar-bottom muted small">Клиент сообщества на Rust</div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="history-controls"><button class="round-btn" aria-label="Назад">‹</button><button class="round-btn" aria-label="Вперёд">›</button></div>
+          <div class="top-actions">
+            <span id="account-label" class="muted">Не выполнен вход</span>
+            <button id="login-btn" class="pill-btn">Войти через Spotify</button>
+          </div>
+        </header>
+        <section id="content" class="content">
+          <div class="welcome">
+            <p class="eyebrow">ВАША МУЗЫКА. ВАШ АККАУНТ.</p>
+            <h1>Слушайте то,<br/>что любите.</h1>
+            <p class="muted">Войдите через Spotify, чтобы просматривать доступную библиотеку и плейлисты.</p>
+            <button id="welcome-login" class="green-btn">Подключить Spotify</button>
+          </div>
+          <h2>Быстрый доступ</h2>
+          <div class="tiles">
+            <div class="tile"><div class="tile-art saved">♥</div><b>Любимые треки</b></div>
+            <div class="tile"><div class="tile-art recent">♫</div><b>Недавно прослушанное</b></div>
+            <div class="tile"><div class="tile-art discover">✦</div><b>Найти музыку</b></div>
+          </div>
+        </section>
+        <footer class="player">
+          <div class="track-placeholder"><div class="cover">♫</div><div><b id="track-title">Ничего не воспроизводится</b><div class="muted small" id="track-artist">Подключите Spotify</div></div></div>
+          <div class="player-controls"><div class="control-buttons"><button disabled>◀</button><button class="play" disabled>▶</button><button disabled>▶|</button></div><div class="progress"><span>—</span><div class="progress-line"></div><span>—</span></div></div>
+          <div class="volume muted">♪　 ━━━━━</div>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
